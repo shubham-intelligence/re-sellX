@@ -1,0 +1,27 @@
+{
+  "name": "resellx-workspace",
+  "version": "1.0.0",
+  "description": "ReSellX - AI-Powered B2B + B2C Surplus Inventory Marketplace",
+  "private": true,
+  "scripts": {
+    "install:all": "cd frontend && npm install --legacy-peer-deps && cd ../backend && python -m pip install -r requirements.txt",
+    "dev": "npm run dev:backend & npm run dev:frontend",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && python -m uvicorn app.main:app --reload --port 8000",
+    "build:frontend": "cd frontend && npm run build",
+    "test:backend": "cd backend && python -m pytest -v tests/test_api.py",
+    "test:frontend": "cd frontend && npm run lint",
+    "seed": "cd backend && python seed.py",
+    "setup": "npm run install:all && npm run seed"
+  },
+  "keywords": [
+    "marketplace",
+    "surplus",
+    "resale",
+    "fastapi",
+    "react",
+    "ai"
+  ],
+  "author": "",
+  "license": "MIT"
+}

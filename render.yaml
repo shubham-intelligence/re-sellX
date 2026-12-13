@@ -1,0 +1,50 @@
+services:
+  # Backend API Service
+  - type: web
+    name: resellx-backend
+    runtime: python
+    region: oregon
+    plan: free
+    branch: main
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: resellx-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+        sync: false
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 1440
+      - key: CORS_ORIGINS
+        value: https://resellx.vercel.app,https://resellx-frontend.vercel.app
+      - key: SEED_ADMIN_EMAIL
+        value: admin@resellx.in
+      - key: SEED_ADMIN_PASSWORD
+        value: Admin@ReSellX2026
+      - key: UPLOAD_DIR
+        value: uploads
+      - key: MAX_UPLOAD_SIZE_MB
+        value: 5
+      - key: PASSWORD_RESET_MODE
+        value: development
+      - key: APP_NAME
+        value: ReSellX API
+      - key: APP_ENV
+        value: production
+      - key: API_PREFIX
+        value: /api
+
+databases:
+  # PostgreSQL Database
+  - name: resellx-db
+    region: oregon
+    plan: free
+    databaseName: resellx
+    user: resellx
