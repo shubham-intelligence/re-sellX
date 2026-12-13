@@ -1,392 +1,222 @@
-# ReSellX — AI-Powered B2B + B2C Surplus Inventory Marketplace
+# ReSellX — AI-Powered Surplus Inventory Marketplace
 
-**Tagline:** *Give Surplus a Second Chance.*
-
-ReSellX is a full-stack local surplus and resale marketplace tailored for **Ranchi, Jharkhand** (with full English and Hindi UI support, 5 color themes, Day/Night mode, Buyer Storefront, Seller Command Dashboard, and Admin Command Center).
-
----
-
-## 📁 Project Structure
-
-```
-ReSellX/
-├── frontend/              # React + Vite + TypeScript Frontend
-│   ├── src/              # React components & services
-│   ├── public/           # Static assets
-│   ├── index.html        # HTML entry point
-│   ├── vite.config.ts    # Vite configuration
-│   ├── tsconfig.json     # TypeScript configuration
-│   └── package.json      # Frontend dependencies
-│
-├── backend/              # Python FastAPI Backend
-│   ├── app/             # FastAPI application
-│   │   ├── routes/      # API endpoints
-│   │   ├── models/      # Database models
-│   │   ├── services/    # Business logic
-│   │   ├── core/        # Security & config
-│   │   └── main.py      # App entry point
-│   ├── alembic/         # Database migrations
-│   ├── tests/           # Backend tests
-│   ├── uploads/         # File uploads directory
-│   ├── requirements.txt # Python dependencies
-│   ├── .env             # Environment configuration
-│   └── seed.py          # Database seeding script
-│
-├── ai_engine/           # AI Pricing & Matching Algorithms
-│   ├── smart_pricing.py      # Rule-based pricing
-│   ├── buyer_matching.py     # Buyer-seller matching
-│   └── sample_data.py        # Demo data
-│
-├── docs/                # Documentation
-│   ├── architecture.md
-│   └── api_documentation.md
-│
-├── package.json         # Root workspace scripts
-└── README.md           # This file
-```
+**Live Demo:** Coming soon  
+**Repository:** https://github.com/shubham-intelligence/re-sellX
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
+- Node.js 18+ and npm
+- Python 3.12+
+- Git
 
-- **Node.js** 18+ and npm
-- **Python** 3.12+ (Python 3.15 also works)
-- **PostgreSQL** 15+ (optional, SQLite fallback available)
-
-### One-Command Setup
+### Setup & Run
 
 ```bash
-npm run setup
-```
+# 1. Clone repository
+git clone https://github.com/shubham-intelligence/re-sellX.git
+cd re-sellX
 
-This will:
-1. Install all frontend dependencies
-2. Install all backend dependencies
-3. Seed the database with demo data
+# 2. Setup Backend
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1  # Windows
+# source .venv/bin/activate    # Mac/Linux
+pip install -r requirements.txt
+cp .env.example .env
+python seed.py
 
-### Start Development Servers
+# 3. Setup Frontend (new terminal)
+cd ../frontend
+npm install --legacy-peer-deps
 
-**Option 1: Start Both Servers (Recommended)**
-```bash
+# 4. Start Backend (Terminal 1)
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+
+# 5. Start Frontend (Terminal 2)
+cd frontend
 npm run dev
 ```
 
-**Option 2: Start Individually**
-
-Terminal 1 - Backend:
-```bash
-npm run dev:backend
-```
-
-Terminal 2 - Frontend:
-```bash
-npm run dev:frontend
-```
-
-### Access the Application
-
-- **Frontend:** http://localhost:3000
-- **Backend API:** http://localhost:8000
-- **API Docs:** http://localhost:8000/docs
-- **Health Check:** http://localhost:8000/api/health
+**Access:**
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
+- API Docs: http://localhost:8000/docs
 
 ---
 
-## 🔐 Demo Accounts (Pre-seeded)
+## 📂 Project Structure
 
-### Buyer Account
-- **Email:** `buyer.demo@resellx.in` or **Mobile:** `9835100001`
-- **Password:** `Buyer@ReSellX2026`
-- **Location:** Lalpur, Ranchi
-
-### Verified Sellers
-- **Email:** `kanke.mandi@resellx.in` or **Mobile:** `9431124501`
-- **Password:** `Seller@ReSellX2026`
-- **Business:** Kanke Kisan Mandi & Organics
-
-- **Email:** `upperbazar.textile@resellx.in` or **Mobile:** `9934133409`
-- **Password:** `Seller@ReSellX2026`
-- **Business:** Upper Bazar Textile & Garment House
-
-### Admin Account
-- **Email:** `admin@resellx.in`
-- **Password:** `Admin@ReSellX2026`
+```
+re-sellX/
+├── frontend/          # React + Vite + TypeScript
+│   ├── src/          # Components, services, utils
+│   ├── public/       # Static assets
+│   └── package.json
+│
+├── backend/          # FastAPI + Python
+│   ├── app/         # Routes, models, services
+│   ├── tests/       # API tests
+│   └── requirements.txt
+│
+└── ai_engine/       # Pricing & matching algorithms
+```
 
 ---
 
-## 🧪 Running Tests
+## 🔐 Demo Accounts
 
-### Backend Tests (Pytest)
-```bash
-npm run test:backend
-```
-
-### Frontend TypeScript Check
-```bash
-npm run test:frontend
-```
-
-### Build Frontend for Production
-```bash
-npm run build:frontend
-```
+| Role | Email | Password |
+|------|-------|----------|
+| **Buyer** | buyer.demo@resellx.in | Buyer@ReSellX2026 |
+| **Seller** | kanke.mandi@resellx.in | Seller@ReSellX2026 |
+| **Admin** | admin@resellx.in | Admin@ReSellX2026 |
 
 ---
 
 ## 💻 Tech Stack
 
-### Frontend
-- **Framework:** React 19
-- **Language:** TypeScript
-- **Build Tool:** Vite
-- **Styling:** Tailwind CSS v4
-- **Icons:** Lucide Icons
-- **Animations:** Motion (Framer Motion)
-
-### Backend
-- **Framework:** FastAPI
-- **Language:** Python 3.12+
-- **Server:** Uvicorn
-- **ORM:** SQLAlchemy 2.1
-- **Migrations:** Alembic
-- **Database:** PostgreSQL / SQLite
-- **Authentication:** JWT + Argon2
-- **Validation:** Pydantic v2
-
-### AI Engine
-- **Smart Pricing:** Rule-based formula with safety floors
-- **Buyer Matching:** Weighted scoring (40% category + 30% location + 20% quantity + 10% price)
+**Frontend:** React 19, TypeScript, Vite, Tailwind CSS  
+**Backend:** Python 3.12, FastAPI, SQLAlchemy  
+**Database:** SQLite (dev), PostgreSQL (production)  
+**Auth:** JWT + Argon2  
+**AI:** Rule-based pricing & buyer matching
 
 ---
 
-## 🛠️ Manual Setup (Alternative)
-
-### 1. Backend Setup
+## 🧪 Testing
 
 ```bash
+# Backend tests
 cd backend
+pytest -v tests/test_api.py
 
-# Create virtual environment
-python -m venv .venv
-
-# Activate virtual environment
-# Windows:
-.\.venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your settings
-
-# Seed database
-python seed.py
-
-# Start backend server
-python -m uvicorn app.main:app --reload --port 8000
-```
-
-### 2. Frontend Setup
-
-```bash
+# Frontend type check
 cd frontend
+npm run lint
 
-# Install dependencies
-npm install --legacy-peer-deps
-
-# Start development server
-npm run dev
+# Build frontend
+npm run build
 ```
 
 ---
 
-## 🌍 Environment Configuration
+## 🌐 Deployment
 
-### Backend (.env)
+See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for complete deployment instructions.
 
-Create `backend/.env` from `backend/.env.example`:
+**Recommended:** Vercel (Frontend) + Render (Backend)  
+**Cost:** Free tier available for both
 
+---
+
+## 📝 Configuration
+
+### Backend Environment (.env)
 ```env
-# Database (SQLite for development, PostgreSQL for production)
 DATABASE_URL=sqlite:///./resellx_dev.db
-
-# JWT Secret (change in production!)
 JWT_SECRET_KEY=your-secret-key-here
-
-# CORS Origins
-CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
-
-# Admin Credentials
-SEED_ADMIN_EMAIL=admin@resellx.in
-SEED_ADMIN_PASSWORD=Admin@ReSellX2026
+CORS_ORIGINS=http://localhost:3000
 ```
 
----
-
-## 📦 Available Scripts
-
-### Root Level
-- `npm run setup` - Install all dependencies and seed database
-- `npm run dev` - Start both frontend and backend
-- `npm run dev:frontend` - Start frontend only
-- `npm run dev:backend` - Start backend only
-- `npm run build:frontend` - Build frontend for production
-- `npm run test:backend` - Run backend tests
-- `npm run test:frontend` - Check TypeScript types
-- `npm run seed` - Seed database with demo data
-
-### Frontend (in frontend/ directory)
-- `npm run dev` - Start Vite dev server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Type check with TypeScript
-
-### Backend (in backend/ directory)
-- `python -m uvicorn app.main:app --reload` - Start development server
-- `python -m pytest -v tests/test_api.py` - Run tests
-- `python seed.py` - Seed database
-- `python -m alembic upgrade head` - Run migrations
+### Frontend Environment (.env.production)
+```env
+VITE_API_URL=https://your-backend-url.onrender.com
+```
 
 ---
 
 ## 🎯 Features
 
-### ✅ Implemented
-- Multi-role authentication (Buyer, Seller, Admin)
-- Product listing and management
-- Shopping cart and checkout
-- Order management and tracking
-- AI-powered smart pricing
-- Intelligent buyer-seller matching
-- Product reviews and ratings
-- Image uploads
-- Advanced search and filters
-- Admin dashboard
-- Seller verification workflow
-- Multi-language support (English/Hindi)
-- 5 color themes + Day/Night mode
-- FSSAI compliance validation for food items
-- Real-time inventory management
-- Order cancellation workflow
-
-### 📋 Data Pre-seeded
-- 1 Admin user
-- 1 Demo buyer (Lalpur, Ranchi)
-- 8 Verified sellers (various locations in Ranchi)
-- 26 Surplus products (textiles, produce, electronics, etc.)
-- Sample orders and reviews
+- ✅ Multi-role authentication (Buyer, Seller, Admin)
+- ✅ Product listing & management
+- ✅ Shopping cart & checkout
+- ✅ Order management
+- ✅ AI-powered smart pricing
+- ✅ Buyer-seller matching
+- ✅ Reviews & ratings
+- ✅ Image uploads
+- ✅ Admin dashboard
+- ✅ Multi-language support (English/Hindi)
+- ✅ 5 color themes + Day/Night mode
 
 ---
 
-## 🔧 Troubleshooting
+## 🛠️ Development
 
-### Backend Issues
+### Backend Routes
+- `/api/auth` - Authentication
+- `/api/products` - Product management
+- `/api/cart` - Shopping cart
+- `/api/orders` - Order management
+- `/api/seller` - Seller operations
+- `/api/admin` - Admin functions
+- `/api/ai` - AI features
 
-**Import Errors:**
+### Database Models
+11 tables: User, Product, Order, OrderItem, Cart, CartItem, Review, BuyerProfile, BuyerMatch, ResetToken, Wishlist
+
+---
+
+## 🔄 Git Workflow
+
 ```bash
-cd backend
-.\.venv\Scripts\python.exe -m pip install --upgrade -r requirements.txt
+# Update code
+git add .
+git commit -m "Your message"
+git push origin main
+
+# Pull latest changes
+git pull origin main
 ```
 
-**Database Issues:**
+---
+
+## 🐛 Troubleshooting
+
+**Backend won't start:**
 ```bash
 cd backend
-rm resellx_dev.db  # Delete old database
-python seed.py     # Reseed
+rm resellx_dev.db
+python seed.py
 ```
 
-### Frontend Issues
-
-**Module Not Found:**
+**Frontend errors:**
 ```bash
 cd frontend
 rm -rf node_modules package-lock.json
 npm install --legacy-peer-deps
 ```
 
-**Port Already in Use:**
-Change port in `frontend/package.json`:
-```json
-"dev": "vite --port=3001 --host=0.0.0.0"
-```
-
----
-
-## 📚 Documentation
-
-- **API Documentation:** http://localhost:8000/docs (Swagger UI)
-- **Alternative API Docs:** http://localhost:8000/redoc (ReDoc)
-- **Architecture:** See `docs/architecture.md`
-- **API Reference:** See `docs/api_documentation.md`
-
----
-
-## 🧪 Testing
-
-### Backend Test Coverage
-- Health check and seeded products
-- User registration and authentication
-- Seller onboarding and verification
-- Product lifecycle management
-- Cart and order workflows
-- Search and filtering
-- Reviews and moderation
-- AI chat functionality
-
-### Test Results
-```bash
-7/7 backend tests passing ✅
-TypeScript compilation clean ✅
-```
-
----
-
-## 🔐 Security Notes
-
-- Passwords hashed with Argon2
-- JWT tokens for authentication
-- Role-based access control (RBAC)
-- Input validation with Pydantic
-- SQL injection protection via SQLAlchemy ORM
-- CORS configured for local development
-
----
-
-## 📝 Compliance
-
-- **Food Safety:** Automatic expiry validation for perishables
-- **FSSAI Notice:** Displayed for food items (compliance verification required before launch)
-- **Payments:** MVP uses "Cash on Pickup" simulation only
-
----
-
-## 🤝 Contributing
-
-This is a demo marketplace project. For production deployment:
-1. Configure PostgreSQL database
-2. Update JWT secret keys
-3. Configure real payment gateway
-4. Set up SMTP for email notifications
-5. Obtain FSSAI registration for food items
-6. Deploy to production servers
+**Port conflicts:**
+- Backend: Change port in start command (`--port 8001`)
+- Frontend: Edit `package.json` dev script (`--port 3001`)
 
 ---
 
 ## 📄 License
 
-MIT License
+MIT
 
 ---
 
-## 🎉 Support
+## 👥 Contributing
 
-For issues or questions, refer to the documentation in the `docs/` folder or check the API documentation at http://localhost:8000/docs when the backend is running.
+1. Fork the repository
+2. Create feature branch (`git checkout -b feature/amazing`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing`)
+5. Open Pull Request
 
 ---
 
-**Built with ❤️ for Ranchi's local marketplace ecosystem**
+## 🙏 Credits
+
+Built for Ranchi, Jharkhand's local marketplace ecosystem.
+
+---
+
+**For deployment instructions, see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)**
