@@ -47,3 +47,4 @@ logs/
 .vercel/
 __pycache__/
 *.pyc
+public/
