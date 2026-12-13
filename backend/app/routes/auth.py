@@ -4,15 +4,20 @@ import logging
 import secrets
 from typing import Any, Dict
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import (
+    EPHEMERAL_SYNC_COOKIE,
+    build_ephemeral_user_claims,
     create_access_token,
+    decode_ephemeral_sync_cookie,
+    encode_ephemeral_sync_cookie,
     get_current_user,
     hash_password,
+    hydrate_user_record,
     verify_password,
 )
 from app.database.session import get_db
@@ -39,7 +44,12 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/register", response_model=AuthResponseOut, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+def register(
+    payload: RegisterRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
     clean_email = normalize_email(payload.email)
     clean_phone = normalize_phone(payload.mobile)
     if len(clean_phone) != 10:
@@ -106,8 +116,27 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     token = create_access_token(
         subject=str(user.id),
         role=user.role,
-        extra_claims={"email": user.email, "user_code": user.user_code},
+        extra_claims=build_ephemeral_user_claims(user),
     )
+
+    if settings.is_vercel and settings.DATABASE_URL.startswith("sqlite"):
+        sync_record = {
+            "role": user.role,
+            "password_hash": user.password_hash,
+            **build_ephemeral_user_claims(user),
+        }
+        existing_sync = decode_ephemeral_sync_cookie(request)
+        sync_cookie_val = encode_ephemeral_sync_cookie(existing_sync, sync_record)
+        response.set_cookie(
+            key=EPHEMERAL_SYNC_COOKIE,
+            value=sync_cookie_val,
+            httponly=True,
+            secure=True,
+            samesite="lax",
+            max_age=7 * 24 * 3600,
+            path="/api",
+        )
+
     return AuthResponseOut(
         ok=True,
         access_token=token,
@@ -116,7 +145,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=AuthResponseOut)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
     raw_id = payload.identifier.strip()
     clean_email = normalize_email(raw_id)
     clean_phone = normalize_phone(raw_id)
@@ -126,6 +155,16 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
         user = query.filter(User.mobile == clean_phone).first()
     else:
         user = query.filter(User.email == clean_email).first()
+
+    if not user and settings.is_vercel and settings.DATABASE_URL.startswith("sqlite"):
+        for acct in decode_ephemeral_sync_cookie(request):
+            acct_email = str(acct.get("email") or "").strip().lower()
+            acct_phone = normalize_phone(str(acct.get("mobile") or ""))
+            if (len(clean_phone) == 10 and "@" not in raw_id and acct_phone == clean_phone) or (
+                acct_email and acct_email == clean_email
+            ):
+                user = hydrate_user_record(db, acct)
+                break
 
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
@@ -148,7 +187,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
     token = create_access_token(
         subject=str(user.id),
         role=user.role,
-        extra_claims={"email": user.email, "user_code": user.user_code},
+        extra_claims=build_ephemeral_user_claims(user),
     )
     return AuthResponseOut(
         ok=True,
