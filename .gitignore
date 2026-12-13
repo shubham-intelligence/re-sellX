@@ -45,3 +45,5 @@ logs/
 *.temp
 .cache/
 .vercel/
+__pycache__/
+*.pyc
