@@ -1,9 +1,18 @@
+import os
 from pathlib import Path
 from typing import List
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV")) or not os.access(BASE_DIR, os.W_OK)
+
+
+def _default_database_url() -> str:
+    if IS_VERCEL:
+        return "sqlite:////tmp/resellx_dev.db"
+    return f"sqlite:///{(BASE_DIR / 'resellx_dev.db').as_posix()}"
 
 
 class Settings(BaseSettings):
@@ -18,8 +27,21 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     API_PREFIX: str = "/api"
 
-    # Primary PostgreSQL connection URL; falls back to local SQLite dev DB if not configured
-    DATABASE_URL: str = f"sqlite:///{(BASE_DIR / 'resellx_dev.db').as_posix()}"
+    # Primary PostgreSQL connection URL; falls back to SQLite (/tmp on Vercel) if not configured
+    DATABASE_URL: str = _default_database_url()
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        raw = str(value or "").strip()
+        if not raw:
+            return _default_database_url()
+        # Normalize Render/Neon/Heroku URLs to use psycopg v3 driver
+        if raw.startswith("postgres://"):
+            return "postgresql+psycopg://" + raw[len("postgres://") :]
+        if raw.startswith("postgresql://"):
+            return "postgresql+psycopg://" + raw[len("postgresql://") :]
+        return raw
 
     JWT_SECRET_KEY: str = "resellx-dev-secret-change-in-production-min-32-chars"
     JWT_ALGORITHM: str = "HS256"
@@ -50,6 +72,10 @@ class Settings(BaseSettings):
     SMTP_FROM: str = "noreply@resellx.in"
 
     @property
+    def is_vercel(self) -> bool:
+        return IS_VERCEL
+
+    @property
     def cors_origins_list(self) -> List[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
@@ -57,7 +83,7 @@ class Settings(BaseSettings):
     def upload_path(self) -> Path:
         p = Path(self.UPLOAD_DIR)
         if not p.is_absolute():
-            p = BASE_DIR / p
+            p = Path("/tmp/resellx_uploads") if IS_VERCEL else (BASE_DIR / p)
         p.mkdir(parents=True, exist_ok=True)
         return p
 

@@ -1,8 +1,7 @@
 import { ConditionGrade, InventoryAge, Language, ThemeId, UnitMode, UnitType } from '../utils/pricingAndRules';
 
-const API_BASE = import.meta.env.PROD 
-  ? (import.meta.env.VITE_API_URL || 'https://resellx-backend.onrender.com') + '/api'
-  : '/api';
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const API_BASE = rawApiUrl ? `${rawApiUrl}/api` : '/api';
 
 const TOKEN_KEY = 'resellx_jwt_token_v1';
 const SESSION_KEY = 'resellx_ranchi_session_v1';
@@ -374,19 +373,33 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     }
   }
 
+  const contentType = res.headers.get('content-type') || '';
+
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
-      const errData = await res.json();
-      if (typeof errData?.detail === 'string') {
-        message = errData.detail;
-      } else if (Array.isArray(errData?.detail) && errData.detail[0]?.msg) {
-        message = errData.detail[0].msg;
+      if (contentType.includes('application/json')) {
+        const errData = await res.json();
+        if (typeof errData?.detail === 'string') {
+          message = errData.detail;
+        } else if (Array.isArray(errData?.detail) && errData.detail[0]?.msg) {
+          message = errData.detail[0].msg;
+        }
       }
     } catch {
       // keep fallback message
     }
+    if ((res.status === 404 || res.status === 405) && message === `Request failed (${res.status})`) {
+      message =
+        'Backend API not found (404). On Vercel, set Root Directory to "." (repository root) or configure VITE_API_URL to your live backend.';
+    }
     throw new Error(message);
+  }
+
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      'Unexpected non-JSON response from API. Ensure Vercel Root Directory is "." or VITE_API_URL points to your live backend.'
+    );
   }
 
   return (await res.json()) as T;

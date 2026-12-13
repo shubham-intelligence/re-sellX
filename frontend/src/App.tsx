@@ -42,7 +42,9 @@ export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(Boolean(initialPrefs.darkMode));
   const [theme, setTheme] = useState<ThemeId>('mint');
 
-  const [session, setSession] = useState<UserSession | null>(() => getStoredSession());
+  const [session, setSession] = useState<UserSession | null>(() =>
+    getStoredToken() ? getStoredSession() : null
+  );
   const [products, setProducts] = useState<BackendProduct[]>([]);
   const [sellers, setSellers] = useState<BackendSellerProfile[]>([]);
   const [cart, setCart] = useState<CartItemView[]>([]);

@@ -9,6 +9,7 @@
     "dev:frontend": "cd frontend && npm run dev",
     "dev:backend": "cd backend && python -m uvicorn app.main:app --reload --port 8000",
     "build:frontend": "cd frontend && npm run build",
+    "vercel-build": "cd frontend && npm install --legacy-peer-deps && npm run build",
     "test:backend": "cd backend && python -m pytest -v tests/test_api.py",
     "test:frontend": "cd frontend && npm run lint",
     "seed": "cd backend && python seed.py",
